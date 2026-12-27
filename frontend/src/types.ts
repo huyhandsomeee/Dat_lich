@@ -12,11 +12,13 @@ export type Shop = {
   address: string;
   phone: string;
   hours: string;
+  onlinePaymentConfigured?: boolean;
 };
 
 export type Staff = {
   id: string;
   name: string;
+  active?: boolean;
 };
 
 export type Appointment = {
@@ -25,6 +27,7 @@ export type Appointment = {
   customerName: string;
   phone: string;
   date: string;
+  dateKey?: string;
   startTime: string;
   durationMin: number;
   price: number;
@@ -46,15 +49,55 @@ export type BookingConfirmation = {
   } | null;
 };
 
+export type DailySummary = {
+  date: string;
+  totalCount: number;
+  totalExpected: number;
+  qrPaid: number;
+  qrCount: number;
+  cashPaid: number;
+  cashCount: number;
+  otherPaid: number;
+  otherCount: number;
+  pendingAmount: number;
+  pendingCount: number;
+  cancelledCount: number;
+  cancelledPaid: number;
+  cancelledPaidCount: number;
+  actualCollected: number;
+  paidCount: number;
+};
+
 export type AdminStats = {
   monthlyAppointments: number;
   monthlyRevenue: number;
   todayAppointments: number;
+  selectedDate?: string;
+  daily?: DailySummary;
+  dailySummary?: DailySummary;
   services: Service[];
   staff: Staff[];
+  allStaff?: Staff[];
+};
+
+export type AppointmentListResponse = {
+  items: Appointment[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  counts?: {
+    all: number;
+    paid: number;
+    unpaid: number;
+    cancelled: number;
+  };
+  today?: string;
 };
 
 export const ADMIN_TOKEN_KEY = 'moc-admin-token';
+
+export class ApiError extends Error { constructor(message: string, public status: number) { super(message); } }
 
 export async function api<T = any>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem(ADMIN_TOKEN_KEY);
@@ -68,7 +111,7 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(body.error || 'Có lỗi xảy ra. Vui lòng thử lại.');
+    throw new ApiError(body.error || 'Có lỗi xảy ra. Vui lòng thử lại.', response.status);
   }
   return body as T;
 }
@@ -78,7 +121,7 @@ export const money = (n: number) => `${new Intl.NumberFormat('vi-VN').format(n)}
 export const localDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-export const today = () => localDate(new Date());
+export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
 export const addDays = (isoDate: string, offset: number) => {
   const d = new Date(`${isoDate}T12:00:00`);
@@ -130,7 +173,7 @@ export const STANDARD_SLOTS = [
 
 export const DEFAULT_SHOP: Shop = {
   name: 'Barber Shop 1999',
-  address: '199 Nguyễn Trãi, Thanh Xuân, Hà Nội',
+  address: '244, Cụm 5, Tân Lập, Đan Phượng, Hà Nội',
   phone: '0988 199 999',
   hours: '08:30 – 21:00 hằng ngày',
 };

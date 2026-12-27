@@ -1,5 +1,5 @@
-import { CheckCircle2, Clock, CreditCard, MapPin, Phone, Star } from 'lucide-react';
-import { FALLBACK_SERVICES, Service, Shop, money } from '../types';
+import { CheckCircle2, Clock, CreditCard, ExternalLink, MapPin, Phone, Scissors, Star } from 'lucide-react';
+import { DEFAULT_SHOP, FALLBACK_SERVICES, Service, Shop, money } from '../types';
 
 type Props = {
   shop: Shop;
@@ -10,6 +10,8 @@ type Props = {
 export function ShopInfo({ shop, services, onBookService }: Props) {
   const displayServices = services.length ? services : FALLBACK_SERVICES;
   const minPrice = Math.min(...displayServices.map((s) => s.price));
+  const address = shop.address?.trim() || DEFAULT_SHOP.address;
+  const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
   return (
     <>
@@ -28,7 +30,10 @@ export function ShopInfo({ shop, services, onBookService }: Props) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div className="shop-hero-badges">
                 <span className="open-pill-inline">
-                  <span className="status-dot" />
+                  <span className="status-dot-wrap">
+                    <span className="status-pulse" />
+                    <span className="status-dot" />
+                  </span>
                   Đang mở cửa
                 </span>
                 <span className="rating-text">
@@ -55,8 +60,19 @@ export function ShopInfo({ shop, services, onBookService }: Props) {
             >
               <div className="shop-meta-line">
                 <MapPin size={17} />
-                <div>
-                  <strong style={{ display: 'block', fontSize: 14 }}>{shop.address}</strong>
+                <div className="shop-location-copy">
+                  <strong className="shop-location-address">{address}</strong>
+                  <a
+                    className="shop-map-search-link"
+                    href={mapsSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Mở Google Maps để tìm theo địa chỉ quán (mở trong thẻ mới)"
+                  >
+                    Mở Google Maps
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                  <span className="shop-map-search-hint">Tìm kiếm theo địa chỉ trên Google Maps.</span>
                   <span style={{ fontSize: 12, color: '#52525B' }}>
                     Có chỗ để xe máy &amp; ô tô miễn phí trước cửa
                   </span>
@@ -104,6 +120,38 @@ export function ShopInfo({ shop, services, onBookService }: Props) {
           </div>
         </section>
 
+        <section className="shop-barber-intro" aria-labelledby="shop-barber-intro-heading">
+          <div className="shop-barber-intro-copy">
+            <Scissors className="shop-barber-intro-mark" size={28} aria-hidden="true" />
+            <h2 id="shop-barber-intro-heading">Người thợ tại {shop.name}</h2>
+            <p>
+              Một kiểu tóc ưng ý bắt đầu từ việc chia sẻ điều bạn muốn. Hãy trao đổi với thợ
+              về kiểu tóc, độ dài và cách chăm sóc phù hợp với sinh hoạt của bạn.
+            </p>
+          </div>
+          <div className="shop-barber-intro-details">
+            <dl className="shop-barber-intro-topics">
+              <div>
+                <dt>Kiểu tóc bạn thích</dt>
+                <dd>
+                  Mang theo ảnh tham khảo hoặc mô tả phần mái, hai bên và độ dài muốn giữ.
+                </dd>
+              </div>
+              <div>
+                <dt>Thói quen chăm sóc tóc</dt>
+                <dd>
+                  Cho thợ biết bạn thường vuốt sáp, sấy tạo kiểu hay thích tóc gọn, dễ chăm
+                  mỗi ngày.
+                </dd>
+              </div>
+            </dl>
+            <p className="shop-barber-intro-note">
+              Bạn có thể ghi kiểu tóc mong muốn vào phần ghi chú khi đặt lịch để tiện trao
+              đổi với thợ.
+            </p>
+          </div>
+        </section>
+
         {/* Middle Split: Service Price List & Gallery + Commitments */}
         <section className="shop-split-grid">
           <div className="surface-card">
@@ -146,7 +194,7 @@ export function ShopInfo({ shop, services, onBookService }: Props) {
 
             <button
               type="button"
-              className="btn-primary"
+              className="btn-primary btn-sheen"
               onClick={() => onBookService()}
             >
               Chọn giờ &amp; Đặt lịch ngay

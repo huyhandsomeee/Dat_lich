@@ -3,14 +3,22 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "workspaces": ["frontend", "backend"],
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
     "dev": "concurrently -k -n API,WEB \"npm:dev:backend\" \"npm:dev:frontend\"",
     "dev:backend": "npm run dev --workspace @moc/backend",
     "dev:frontend": "npm run dev --workspace @moc/frontend",
     "build": "npm run build --workspace @moc/frontend && npm run typecheck --workspace @moc/backend",
     "db:seed": "npm run seed --workspace @moc/backend",
-    "start:backend": "npm run start --workspace @moc/backend"
+    "start:backend": "npm run start --workspace @moc/backend",
+    "test": "node --import tsx --test backend/src/api.test.ts",
+    "test:e2e": "playwright test"
   },
-  "devDependencies": { "concurrently": "^9.1.2" }
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^9.1.2"
+  }
 }

@@ -54,10 +54,10 @@ const timeLockSchema = new Schema({
   appointmentId: { type: Schema.Types.ObjectId, ref: 'Appointment', default: null }
 }, { timestamps: true });
 
-export const Service = mongoose.models.Service || mongoose.model('Service', serviceSchema);
-export const Staff = mongoose.models.Staff || mongoose.model('Staff', staffSchema);
-export const Appointment = mongoose.models.Appointment || mongoose.model('Appointment', appointmentSchema);
-export const Payment = mongoose.models.Payment || mongoose.model('Payment', paymentSchema);
-export const AdminUser = mongoose.models.AdminUser || mongoose.model('AdminUser', adminUserSchema);
-export const TimeLock = mongoose.models.TimeLock || mongoose.model('TimeLock', timeLockSchema);
+export const Service = mongoose.model('Service', serviceSchema);
+export const Staff = mongoose.model('Staff', staffSchema);
+export const Appointment = mongoose.model('Appointment', appointmentSchema);
+export const Payment = mongoose.model('Payment', paymentSchema);
+export const AdminUser = mongoose.model('AdminUser', adminUserSchema);
+export const TimeLock = mongoose.model('TimeLock', timeLockSchema);
 export { Types };

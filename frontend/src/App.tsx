@@ -33,7 +33,7 @@ export default function App() {
   const [name, setName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
   const [note, setNote] = useState<string>('');
-  const [payOnline, setPayOnline] = useState<boolean>(true);
+  const [payOnline, setPayOnline] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
   const [confirmed, setConfirmed] = useState<BookingConfirmation | null>(null);
@@ -60,12 +60,13 @@ export default function App() {
         const isStarterTemplate = res.name === 'Tiệm Tóc Mộc';
         setShop(
           isStarterTemplate
-            ? DEFAULT_SHOP
+            ? { ...DEFAULT_SHOP, onlinePaymentConfigured: Boolean(res.onlinePaymentConfigured) }
             : {
                 name: res.name || DEFAULT_SHOP.name,
                 address: res.address || DEFAULT_SHOP.address,
                 phone: res.phone || DEFAULT_SHOP.phone,
                 hours: res.hours || DEFAULT_SHOP.hours,
+                onlinePaymentConfigured: Boolean(res.onlinePaymentConfigured),
               }
         );
       })
@@ -79,12 +80,15 @@ export default function App() {
         }
       })
       .catch(() => {
-        setServices(FALLBACK_SERVICES);
-        setServiceId(FALLBACK_SERVICES[1].id);
+        setError('Không tải được dịch vụ. Vui lòng tải lại trang hoặc liên hệ cửa hàng.');
       });
   }, []);
 
   useEffect(() => {
+    let active = true;
+    setTime('');
+    setSlots([]);
+    setSlotsLoaded(false);
     if (!serviceId || !date) return;
     const isFallback = FALLBACK_SERVICES.some((s) => s.id === serviceId);
     if (isFallback) {
@@ -94,34 +98,46 @@ export default function App() {
     setSlotsLoaded(false);
     api<{ slots: string[] }>(`/public/slots?date=${date}&serviceId=${serviceId}`)
       .then((data) => {
+        if (!active) return;
         setSlots(data.slots);
         setSlotsLoaded(true);
         setTime((prev) => (data.slots.includes(prev) ? prev : data.slots[0] || ''));
       })
       .catch(() => {
+        if (!active) return;
         setSlots([]);
         setSlotsLoaded(false);
+        setError('Không tải được khung giờ. Vui lòng chọn lại ngày hoặc tải lại trang.');
       });
+    return () => { active = false; };
   }, [serviceId, date]);
 
   const handleSubmitBooking = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (loading) return;
     setError('');
+    if (!slotsLoaded || !slots.includes(time) || !services.some(s => s.id === serviceId)) { setError('Vui lòng chọn dịch vụ và khung giờ còn trống đã tải từ cửa hàng.'); return; }
+    if (!date || new Date(`${date}T${time}:00+07:00`).getTime() <= Date.now()) { setError('Vui lòng chọn ngày và giờ trong tương lai.'); return; }
     if (!time) {
       setError('Vui lòng chọn khung giờ cắt tóc.');
       return;
     }
-    if (name.trim().length < 2) {
+    if (name.trim().length < 2 || name.trim().length > 80 || !/^[\p{L}\p{M} .’'-]+$/u.test(name.trim())) {
       setError('Vui lòng nhập họ và tên của bạn.');
       document.getElementById('customer-name')?.focus();
       return;
     }
-    if (phone.trim().length < 8) {
+    if (!/^[+\d\s().-]+$/.test(phone) || phone.length > 20 || !/^0[35789]\d{8}$/.test(phone.replace(/[\s().-]/g, '').replace(/^\+84/, '0'))) {
       setError('Vui lòng nhập số điện thoại hợp lệ.');
       document.getElementById('customer-phone')?.focus();
       return;
     }
 
+    if (note.trim().length > 500) { setError('Ghi chú tối đa 500 ký tự.'); return; }
+    if (payOnline && shop.onlinePaymentConfigured === false) {
+      setError('Thanh toán VietQR trực tuyến chưa được cấu hình trên máy chủ. Vui lòng chọn "Thanh toán sau khi cắt".');
+      return;
+    }
     setLoading(true);
     try {
       const result = await api<BookingConfirmation>('/public/bookings', {
@@ -137,6 +153,8 @@ export default function App() {
         }),
       });
       setConfirmed(result);
+      setSlots(prev => prev.filter(slot => slot !== time));
+      setTime('');
       scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Chưa thể đặt lịch. Vui lòng thử lại.');
@@ -153,6 +171,9 @@ export default function App() {
     <div className="app-shell">
       {/* Shared Sticky Header (Desktop & Mobile) */}
       <header className="site-header">
+        <div className="barber-strip" aria-hidden="true">
+          <div className="barber-strip-track" />
+        </div>
         <div className="header-inner">
           <button
             type="button"
@@ -188,8 +209,15 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Desktop Hours & Hotline */}
+          {/* Desktop Status, Hours & Hotline */}
           <div className="header-meta-desktop">
+            <span className="status-badge-open">
+              <span className="status-dot-wrap">
+                <span className="status-pulse" />
+                <span className="status-dot" />
+              </span>
+              Đang mở cửa
+            </span>
             <div className="meta-item">
               <Clock size={17} />
               <span className="tabular-nums">{shop.hours}</span>
@@ -201,8 +229,11 @@ export default function App() {
           </div>
 
           {/* Mobile Open Pill */}
-          <span className="status-badge-open">
-            <span className="status-dot" />
+          <span className="status-badge-open status-badge-mobile-only">
+            <span className="status-dot-wrap">
+              <span className="status-pulse" />
+              <span className="status-dot" />
+            </span>
             Mở cửa
           </span>
         </div>

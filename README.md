@@ -26,8 +26,10 @@ tiem-toc-moc/
 
 ## Yêu cầu cài đặt
 
-- Node.js 20 trở lên và npm.
+- Node.js 22.12 trở lên và npm (khuyến nghị Node.js 24 LTS).
 - Docker Desktop để chạy MongoDB local. Có thể thay bằng MongoDB đã cài sẵn hoặc MongoDB Atlas.
+
+Trước khi public, xem [checklist triển khai và giới hạn kiểm thử](DEPLOY_CHECKLIST.md). Hướng dẫn lọc lịch, tự cập nhật và quản lý dịch vụ tại [hướng dẫn admin](ADMIN_GUIDE.md). Chạy `npm test` với MongoDB local để kiểm tra API trên database test riêng; `npm run test:e2e` kiểm tra admin trong Chromium trên database và cổng riêng.
 
 Kiểm tra Node.js và npm trong PowerShell:
 
@@ -67,7 +69,7 @@ JWT_SECRET="thay-bang-chuoi-bi-mat-dai-va-ngau-nhien"
 ADMIN_EMAIL="admin@tiemtocmoc.vn"
 ADMIN_PASSWORD="DoiMatKhau123!"
 SHOP_NAME="Tiệm Tóc Mộc"
-SHOP_ADDRESS="28 Nguyễn Thị Minh Khai, Quận 1, TP. Hồ Chí Minh"
+SHOP_ADDRESS="244, Cụm 5, Tân Lập, Đan Phượng, Hà Nội"
 SHOP_PHONE="090 123 4567"
 SEPAY_BANK_ACCOUNT=""
 SEPAY_BANK=""

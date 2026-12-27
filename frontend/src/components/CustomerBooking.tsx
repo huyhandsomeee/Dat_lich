@@ -92,18 +92,27 @@ export function CustomerBooking(props: Props) {
 
   const renderConfirmation = () => {
     if (!confirmed) return null;
-    const apptDate = confirmed.appointment.date.slice(0, 10);
+    const appt = confirmed.appointment;
+    const apptDate = appt.date.slice(0, 10);
     return (
       <div className="booking-success-card" role="status" aria-live="polite">
         <div className="booking-success-head">
           <CheckCircle2 size={20} />
-          <div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <strong style={{ display: 'block', fontSize: 15 }}>Đặt lịch thành công!</strong>
             <span style={{ fontSize: 13 }}>
-              Mã lịch <b className="font-mono">{confirmed.appointment.code}</b> •{' '}
-              {confirmed.appointment.service.name} lúc{' '}
-              <b className="font-mono">{confirmed.appointment.startTime}</b> ({formatFullDate(apptDate)})
+              Mã lịch <b className="font-mono">{appt.code}</b> •{' '}
+              {appt.service.name} ({appt.durationMin} phút) lúc{' '}
+              <b className="font-mono">{appt.startTime}</b> ({formatFullDate(apptDate)})
             </span>
+            <span style={{ fontSize: 12 }}>
+              Khách hàng: <b>{appt.customerName}</b> • <span className="font-mono">{appt.phone}</span>
+            </span>
+            {appt.note ? (
+              <span style={{ fontSize: 12 }}>
+                Ghi chú: <i>{appt.note}</i>
+              </span>
+            ) : null}
           </div>
         </div>
 
@@ -139,7 +148,7 @@ export function CustomerBooking(props: Props) {
           </div>
         ) : (
           <span style={{ fontSize: 13 }}>
-            Bạn đã chọn thanh toán sau khi cắt tại quầy ({money(confirmed.appointment.price)}).
+            Bạn đã chọn thanh toán sau khi cắt tại quầy (<b className="font-mono">{money(appt.price)}</b>).
           </span>
         )}
 
@@ -238,7 +247,7 @@ export function CustomerBooking(props: Props) {
               ) : (
                 <div className="slots-grid" role="group" aria-label="Khung giờ cắt tóc">
                   {allDisplaySlots.map((slot) => {
-                    const isAvailable = !slotsLoaded || availableSet.has(slot);
+                    const isAvailable = slotsLoaded && availableSet.has(slot);
                     const isSelected = time === slot;
                     return (
                       <button
@@ -278,6 +287,7 @@ export function CustomerBooking(props: Props) {
                     onChange={(e) => onChangeName(e.target.value)}
                     required
                     minLength={2}
+                    maxLength={80}
                   />
                 </div>
                 <div className="field-group">
@@ -290,6 +300,7 @@ export function CustomerBooking(props: Props) {
                     className="field-input font-mono"
                     placeholder="0912 345 678"
                     autoComplete="tel"
+                    maxLength={20}
                     value={phone}
                     onChange={(e) => onChangePhone(e.target.value)}
                     required
@@ -303,6 +314,7 @@ export function CustomerBooking(props: Props) {
                 </label>
                 <input
                   id="customer-note"
+                  maxLength={500}
                   type="text"
                   className="field-input"
                   placeholder="Ví dụ: Cắt fade gọn 2 bên, giữ phần mái..."
@@ -347,10 +359,14 @@ export function CustomerBooking(props: Props) {
                 <div className="vietqr-preview-box">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <span className="vietqr-preview-title">
-                      Chuyển khoản trước qua VietQR / SePay
+                      {shop.onlinePaymentConfigured === false
+                        ? 'Thanh toán VietQR trực tuyến chưa bật'
+                        : 'Chuyển khoản trước qua VietQR / SePay'}
                     </span>
                     <span className="vietqr-preview-sub">
-                      Mã QR và mã đối soát sẽ hiện ngay sau khi bạn bấm xác nhận đặt lịch.
+                      {shop.onlinePaymentConfigured === false
+                        ? 'Máy chủ chưa cấu hình tài khoản nhận SePay/VietQR. Vui lòng chọn "Thanh toán sau khi cắt" để đặt lịch ngay.'
+                        : 'Mã QR và mã đối soát sẽ hiện ngay sau khi bạn bấm xác nhận đặt lịch.'}
                     </span>
                   </div>
                   <span className="vietqr-ref-pill">
@@ -397,6 +413,23 @@ export function CustomerBooking(props: Props) {
                   {formatShortDate(date)} • {time || 'Chưa chọn giờ'}
                 </span>
               </div>
+              {name.trim() && (
+                <div className="summary-row">
+                  <span className="summary-row-label">Khách hàng</span>
+                  <span className="summary-row-val">
+                    {name.trim()}
+                    {phone.trim() ? ` • ${phone.trim()}` : ''}
+                  </span>
+                </div>
+              )}
+              {note.trim() && (
+                <div className="summary-row">
+                  <span className="summary-row-label">Ghi chú</span>
+                  <span className="summary-row-val" style={{ maxWidth: 190, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {note.trim()}
+                  </span>
+                </div>
+              )}
               <div className="summary-row">
                 <span className="summary-row-label">Thanh toán</span>
                 <span className={`summary-row-val ${payOnline ? 'accent' : ''}`}>
@@ -415,8 +448,8 @@ export function CustomerBooking(props: Props) {
             <button
               type="submit"
               form="booking-form"
-              className="btn-primary"
-              disabled={loading || !time || !selectedService}
+              className="btn-primary btn-sheen"
+              disabled={loading || !slotsLoaded || !time || !services.some(s => s.id === serviceId)}
             >
               <span>{loading ? 'Đang giữ chỗ...' : 'Xác nhận đặt lịch'}</span>
               {!loading && <ArrowRight size={17} />}
@@ -470,10 +503,10 @@ export function CustomerBooking(props: Props) {
           </span>
         </div>
         <button
-          type="button"
+          type="submit"
+          form="booking-form"
           className="btn-primary"
-          disabled={loading}
-          onClick={() => onSubmit()}
+          disabled={loading || !slotsLoaded || !time || !services.some(s => s.id === serviceId)}
         >
           {loading ? 'Đang đặt...' : 'Đặt lịch ngay'}
         </button>

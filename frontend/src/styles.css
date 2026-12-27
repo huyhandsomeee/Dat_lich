@@ -135,8 +135,53 @@ a {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--surface-lowest);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--outline-variant);
+}
+
+.barber-strip {
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.barber-strip-track {
+  height: 100%;
+  width: calc(100% + 48px);
+  background: repeating-linear-gradient(
+    -45deg,
+    #C81E1E 0 12px,
+    #FFFFFF 12px 24px,
+    #111111 24px 36px,
+    #FFFFFF 36px 48px
+  );
+  animation: barberSlide 1.8s linear infinite;
+}
+
+@keyframes barberSlide {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-48px); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.9); opacity: 0.85; }
+  70% { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes sheenSweep {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+@keyframes spinAnim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-icon {
+  animation: spinAnim 0.9s linear infinite;
 }
 
 .header-inner {
@@ -251,7 +296,7 @@ a {
 }
 
 .status-badge-open {
-  display: none;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
@@ -263,7 +308,29 @@ a {
   flex-shrink: 0;
 }
 
+.status-badge-mobile-only {
+  display: none;
+}
+
+.status-dot-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 8px;
+}
+
+.status-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--success);
+  animation: pulseRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 .status-dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: var(--radius-full);
@@ -793,6 +860,21 @@ a {
   justify-content: center;
   gap: 8px;
   transition: opacity var(--ease-state), transform var(--ease-state);
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 36%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: sheenSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -1422,7 +1504,7 @@ a {
 }
 
 .admin-table th {
-  padding: 12px 16px;
+  padding: 12px;
   font-size: 12px;
   font-weight: 600;
   color: var(--on-surface-variant);
@@ -1430,7 +1512,7 @@ a {
 }
 
 .admin-table td {
-  padding: 14px 16px;
+  padding: 12px;
   border-bottom: 1px solid var(--outline-variant);
   vertical-align: middle;
 }
@@ -1559,6 +1641,80 @@ a {
   box-shadow: 0 10px 24px rgba(17, 17, 17, 0.2);
 }
 
+.scope-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+}
+
+.scope-pill {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color var(--ease-state), color var(--ease-state);
+}
+
+.scope-pill:hover {
+  color: var(--on-surface);
+}
+
+.scope-pill.active {
+  background: var(--surface-lowest);
+  color: var(--primary);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
+}
+
+.admin-error-banner {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--error-container);
+  color: var(--on-error-container);
+  border: 1px solid var(--error);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-note-preview {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  background: var(--surface-low);
+  border-left: 2px solid var(--primary);
+  padding: 2px 6px;
+  border-radius: 2px;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-pagination {
+  padding: 12px 24px;
+  border-top: 1px solid var(--outline-variant);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+}
+
 /* =========================================================
    RESPONSIVE BREAKPOINTS (< 1024px & < 768px)
    ========================================================= */
@@ -1604,7 +1760,7 @@ a {
     display: none;
   }
 
-  .status-badge-open {
+  .status-badge-mobile-only {
     display: inline-flex;
   }
 
@@ -1771,6 +1927,10 @@ a {
     flex-direction: column;
     gap: 10px;
   }
+
+  .admin-pagination {
+    padding: 12px 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1779,5 +1939,341 @@ a {
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Public shop address and barber introduction only. */
+.shop-info-main .shop-location-copy {
+  min-width: 0;
+}
+
+.shop-info-main .shop-location-address {
+  display: block;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.shop-info-main .shop-map-search-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 4px 0;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shop-info-main .shop-map-search-link:hover {
+  color: var(--on-primary-container);
+}
+
+.shop-info-main .shop-map-search-link svg {
+  margin-top: 0;
+}
+
+.shop-info-main .shop-map-search-hint {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--on-surface-variant);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.shop-info-main .shop-barber-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px;
+  padding: 28px;
+  border: 1px solid var(--outline-variant);
+  border-inline-start: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-lowest);
+}
+
+.shop-info-main .shop-barber-intro-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.shop-info-main .shop-barber-intro-mark {
+  color: var(--primary);
+}
+
+.shop-info-main .shop-barber-intro h2 {
+  margin: 0;
+  color: var(--on-surface);
+  font-family: var(--font-headline);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.shop-info-main .shop-barber-intro-copy p {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--on-surface-variant);
+  line-height: 1.7;
+}
+
+.shop-info-main .shop-barber-intro-details {
+  min-width: 0;
+  padding-inline-start: 28px;
+  border-inline-start: 1px solid var(--outline-variant);
+}
+
+.shop-info-main .shop-barber-intro-topics {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.shop-info-main .shop-barber-intro-topics dt {
+  color: var(--on-surface);
+  font-weight: 700;
+}
+
+.shop-info-main .shop-barber-intro-topics dd {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  color: var(--on-surface-variant);
+  line-height: 1.7;
+}
+
+.shop-info-main .shop-barber-intro-note {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@media (max-width: 767px) {
+  .shop-info-main .shop-barber-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .shop-info-main .shop-barber-intro h2 {
+    font-size: 24px;
+  }
+
+  .shop-info-main .shop-barber-intro-details {
+    padding: 20px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--outline-variant);
+  }
+}
+
+/* Admin-only service editing and dialog containment. */
+.admin-shell .admin-main,
+.admin-shell .admin-toolbar-left,
+.admin-shell .admin-toolbar-controls,
+.admin-shell .services-admin-grid > *,
+.admin-shell .admin-service-copy,
+.admin-shell .kpi-card,
+.admin-login-page > * {
+  min-width: 0;
+}
+
+.admin-shell .admin-header-inner > div:first-child {
+  min-width: 0;
+}
+
+.admin-shell .admin-header-inner > div:first-child > img {
+  flex-shrink: 0;
+}
+
+.admin-shell .admin-toolbar-controls {
+  max-width: 100%;
+}
+
+.admin-shell .search-box {
+  min-width: 0;
+  width: 230px;
+  max-width: 100%;
+}
+
+.admin-shell .admin-mobile-card,
+.admin-shell .admin-mobile-card header,
+.admin-shell .admin-mobile-card footer,
+.admin-shell .toast-banner,
+.admin-shell .kpi-value {
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-services {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-shell .admin-service-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-service-copy strong {
+  font-size: 15px;
+}
+
+.admin-shell .admin-service-copy > span,
+.admin-shell .admin-service-copy p,
+.admin-shell .admin-service-help {
+  color: var(--on-surface-variant);
+  font-size: 12px;
+}
+
+.admin-shell .admin-service-copy p,
+.admin-shell .admin-service-help,
+.admin-shell .admin-service-notice {
+  margin: 0;
+}
+
+.admin-shell .admin-service-help {
+  margin-top: 4px;
+}
+
+.admin-shell .admin-service-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-shell .admin-service-actions .btn-secondary {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.admin-shell .admin-service-actions .badge-status {
+  min-height: 36px;
+  border: 0;
+}
+
+.admin-shell .admin-service-fields {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-shell .admin-service-fields .field-group,
+.admin-shell .admin-service-fields .field-input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-shell .admin-service-fields textarea {
+  height: auto;
+  resize: vertical;
+}
+
+.admin-shell .admin-service-empty {
+  padding: 24px;
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.admin-shell .admin-dialog-backdrop {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-shell .admin-dialog-card {
+  min-width: 0;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.admin-shell .admin-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-shell .admin-dialog-heading h2 {
+  min-width: 0;
+  font-size: 22px;
+  margin: 0;
+}
+
+.admin-shell .admin-dialog-heading > button {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 4px 8px;
+}
+
+.admin-shell .admin-dialog-card .summary-row-val {
+  min-width: 0;
+}
+
+.admin-shell .admin-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-shell .admin-dialog-actions > button {
+  flex: 1 1 150px;
+}
+
+.admin-shell .toast-banner {
+  max-width: calc(100vw - 32px);
+}
+
+.admin-shell button:disabled,
+.admin-login-page button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+@media (max-width: 767px) {
+  .admin-shell .admin-header-actions,
+  .admin-shell .admin-toolbar-left,
+  .admin-shell .admin-toolbar-controls {
+    width: 100%;
+  }
+
+  .admin-shell .service-admin-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .admin-shell .admin-service-copy {
+    flex: 1 1 180px;
+  }
+
+  .admin-shell .admin-dialog-card {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-dialog-card .summary-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
 }
